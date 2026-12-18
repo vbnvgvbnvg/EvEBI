@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: worker_dml
+    password: eve_password
+  liquibase:
+    liquibase-schema: liquibase
+    user: liquibase_ddl
+    password: eve_password
+  rabbitmq:
+    virtual-host: /eve_market
+    username: worker_consumer
+    password: eve_password
+    listener:
+      simple:
+        auto-startup: true
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+
+eve:
+  market:
+    exchange: eve.market.orders
+    queue: eve.market.orders.worker
+    routing-key: eve.market.orders.#
+    dead-letter-exchange: eve.market.orders.dlx
+    dead-letter-queue: eve.market.orders.dlq
+    dead-letter-routing-key: eve.market.orders.dlq
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState, db, rabbit
+  health:
+    rabbit:
+      enabled: true

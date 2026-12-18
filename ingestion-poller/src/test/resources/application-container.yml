@@ -1,0 +1,21 @@
+spring:
+  rabbitmq:
+    virtual-host: /eve_market
+    username: poller_producer
+    password: eve_password
+
+eve:
+  poller:
+    amqp:
+      exchange: eve.market.orders
+      routing-key: eve.market.orders.raw
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState, rabbit
+  health:
+    rabbit:
+      enabled: true

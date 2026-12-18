@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: batch_dml
+    password: eve_password
+  liquibase:
+    liquibase-schema: liquibase
+    user: liquibase_ddl
+    password: eve_password
+  rabbitmq:
+    virtual-host: /eve_market
+    username: batch_manager_producer
+    password: eve_password
+
+eve:
+  batch:
+    remote-partitioning:
+      exchange: eve.batch.partition.exchange
+      requests-queue: eve.batch.partition.requests
+      requests-routing-key: eve.batch.partition.requests
+      dead-letter-exchange: eve.batch.partition.dlx
+      dead-letter-queue: eve.batch.partition.dlq
+      dead-letter-routing-key: eve.batch.partition.dlq
+      poll-interval: 100ms
+      timeout: 30s
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState, db, rabbit
+  health:
+    rabbit:
+      enabled: true

@@ -8,12 +8,16 @@ on:
     branches:
       - main
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build, Verify & SonarCloud Analysis
+  build-and-verify:
+    name: Build, Verify (Unit + Containerized ITs) & SonarCloud
     runs-on: ubuntu-latest
 
     steps:
@@ -39,7 +43,52 @@ jobs:
       - name: Ensure Maven wrapper is executable
         run: chmod +x mvnw
 
-      - name: Build, Verify & Analyze with SonarCloud
+      - name: Build, Unit Tests & Containerized Integration Tests
+        run: ./mvnw -B clean verify -Pcontainer-tests
+
+      - name: Upload Surefire & Failsafe Test Reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maven-test-reports
+          path: |
+            **/target/surefire-reports/*.xml
+            **/target/surefire-reports/*.txt
+            **/target/failsafe-reports/*.xml
+            **/target/failsafe-reports/*.txt
+          if-no-files-found: ignore
+
+      - name: SonarCloud Analysis & Quality Gate
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./mvnw -B clean verify sonar:sonar
+        run: ./mvnw -B sonar:sonar
+
+  docker-build-verify:
+    name: Verify Docker Image (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    needs: build-and-verify
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - ingestion-poller
+          - worker-service
+          - batch-etl
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image (Verification Only)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.service }}/Dockerfile
+          push: false
+          tags: eve-bi/${{ matrix.service }}:ci
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,scope=${{ matrix.service }},mode=max
