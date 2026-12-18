@@ -106,13 +106,12 @@ class WorkerPostgresSecurityIT extends WorkerContainerBaseIT {
         }
     }
 
-    private static void assertDeniedWithSqlState(Connection conn, String sql) {
-        assertThatThrownBy(() -> {
-            try (Statement stmt = conn.createStatement()) {
-                stmt.execute(sql);
-            }
-        }).isInstanceOf(SQLException.class)
-                .satisfies(ex -> assertThat(((SQLException) ex).getSQLState())
-                        .isEqualTo(INSUFFICIENT_PRIVILEGE_SQL_STATE));
+    private static void assertDeniedWithSqlState(Connection conn, String sql) throws SQLException {
+        try (Statement stmt = conn.createStatement()) {
+            assertThatThrownBy(() -> stmt.execute(sql))
+                    .isInstanceOf(SQLException.class)
+                    .satisfies(ex -> assertThat(((SQLException) ex).getSQLState())
+                            .isEqualTo(INSUFFICIENT_PRIVILEGE_SQL_STATE));
+        }
     }
 }
