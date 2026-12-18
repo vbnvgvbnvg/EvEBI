@@ -95,7 +95,7 @@ Eve-BI is an event-driven data pipeline designed to ingest, process, store, and 
     - [x] Configure Spring Boot graceful shutdown (`spring.lifecycle.timeout-per-shutdown-phase: 60s`) and SIGTERM handling so container terminations cleanly set status to `STOPPED` for zero-friction restarts.
     - [x] Design and configure Remote Partitioning (Manager/Worker pattern via RabbitMQ) for multi-node horizontal scale-out across non-overlapping market regions and skew-aware item range slicing for heavy trade hubs.
 
-- [ ] **Phase 6: Security Hardening, Containerized Testing & CI/CD**
+- [x] **Phase 6: Security Hardening, Containerized Testing & CI/CD**
   - [x] **Kubernetes Batch Deployment & Process Lifecycle:**
     - [x] Inject Kubernetes Downward API metadata (`POD_NAME`, `POD_NODE_NAME`) into job execution parameters for distributed auditability.
     - [x] Configure Kubernetes `CronJob` specifications with `concurrencyPolicy: Forbid` and `restartPolicy: OnFailure`.
@@ -116,9 +116,9 @@ Eve-BI is an event-driven data pipeline designed to ingest, process, store, and 
     - [x] Migrate impacted integrations (Jackson 3, Spring Batch 6, OpenFeign QueryDSL 7 / Hibernate 7, OpenAPI Generator 7.27 bindings, and modular test slices) with full regression verification.
   - [x] **ESI Client Resilience Wiring (Resilience4j Follow-Up):**
     - [x] Wire Resilience4j `RateLimiter`, `CircuitBreaker`, and `Retry` operators (via `resilience4j-spring-boot4` / `resilience4j-reactor`) into `ingestion-poller` external ESI calls (`MarketOrderPoller`, `MarketRegionDiscoveryService`) with externalized YAML configuration and unit/integration tests.
-  - [ ] **Containerized Integration Testing & CI/CD:**
-    - [ ] Configure optional Testcontainers profile for real-broker RabbitMQ (with auth/vhost) and true PostgreSQL integration tests (requiring Docker / OrbStack).
-    - [ ] Set up CI/CD pipeline (GitHub Actions) with automated containerized service test execution and SonarCloud quality gates.
+  - [x] **Containerized Integration Testing & CI/CD:**
+    - [x] Configure optional Testcontainers profile for real-broker RabbitMQ (with auth/vhost) and true PostgreSQL integration tests (requiring Docker / OrbStack).
+    - [x] Set up CI/CD pipeline (GitHub Actions) with automated containerized service test execution and SonarCloud quality gates.
 
 - [ ] **Phase 7: BI & Reporting Layer (Power BI Cloud & Multi-Model Architecture)**
   - [ ] **Authoring & Local Development:**
